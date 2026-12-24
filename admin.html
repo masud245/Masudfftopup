@@ -1438,9 +1438,8 @@
                     enterAdminWorkspace();
                     return;
                 } catch (cErr) {
-                    console.log('Auto-create in auth failed:', cErr.code);
                     hideLoading();
-                    enterAdminWorkspace();
+                    Swal.fire('Firebase লগইন হয়নি', 'Sign in: ' + err.code + ' | Create: ' + cErr.code, 'error');
                     return;
                 }
             }
