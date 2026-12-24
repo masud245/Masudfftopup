@@ -2228,6 +2228,7 @@
     }
 
     let currentUser = null;
+    let redirectAfterLogin = null;
     let currentUserProfile = {};
     let userBalance = 0;
     let selectedProduct = null;
@@ -2667,6 +2668,10 @@
             document.getElementById('header-login-container').classList.add('hidden');
             document.getElementById('header-balance-container').classList.remove('hidden');
 
+            // make sure every signed-in account has a wallet record (balance is never overwritten)
+            db.ref('users/' + user.uid).once('value').then(s => {
+                if (!(s.val() || {}).email && user.email) return db.ref('users/' + user.uid).update({ email: user.email, name: (s.val() || {}).name || user.displayName || user.email.split('@')[0] });
+            }).catch(e => console.warn(e));
             loadUserData(user.uid);
             calculateUserStats(user.uid);
             isAdminUser(user, false).then((isAdm) => {
@@ -5456,9 +5461,12 @@ let currentServiceId = null;
                 }
                 const userRef = db.ref('users/' + d.userId);
                 const uSnap = await userRef.once('value');
-                if (!uSnap.exists()) throw new Error('User account not found.');
-                const newBal = Number(uSnap.val().balance || 0) + parseInt(d.amount || 0);
-                await userRef.update({ balance: newBal });
+                if (!d.userId) throw new Error('This deposit has no user id.');
+                const profile = uSnap.val() || {};
+                const newBal = Number(profile.balance || 0) + Number(d.amount || 0);
+                const changes = { balance: newBal };
+                if (!profile.email) { changes.email = d.userEmail || ''; changes.name = profile.name || d.userName || 'User'; }
+                await userRef.update(changes);
                 await depRef.update({ status: 'approved', approvedAt: Date.now() });
                 hideLoading();
                 Swal.fire('Approved', 'Balance added successfully', 'success');
