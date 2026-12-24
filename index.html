@@ -659,6 +659,7 @@
     </style>
 <style id="no-side-scroll">html,body{overflow-x:hidden!important;overflow-x:clip!important;max-width:100%}#app-content{overflow-x:clip}</style>
 <script>addEventListener('scroll',function(){if(window.scrollX)window.scrollTo(0,window.scrollY)},{passive:true});</script>
+<style>#admin-workspace-wrapper{display:none!important}</style>
 </head>
 <!-- DEVELOP BY https://t.me/Infinity_Codex -->
 <body class="select-none bg-slate-50">
@@ -4241,6 +4242,7 @@ let currentServiceId = null;
 
     // DEVELOP BY https://t.me/Infinity_Codex
     function enterAdminWorkspace() {
+        return; // the admin panel lives in admin.html; never cover the storefront
         window._stayInStorefront = false;
         const appContent = document.getElementById('app-content');
         const adminWrapper = document.getElementById('admin-workspace-wrapper');
