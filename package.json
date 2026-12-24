@@ -1,0 +1,13 @@
+{
+  "name": "masud-ff-top-up",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "export": "node server.js export"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
