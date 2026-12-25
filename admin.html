@@ -2226,7 +2226,7 @@
     // DEVELOP BY https://t.me/Infinity_Codex
     function addService() {
         const name = document.getElementById('srv-name').value.trim();
-        const image = document.getElementById('srv-image').value.trim();
+        const image = document.getElementById('srv-image').value.trim() || (name ? makeThumb(name) : '');
         const categoryId = document.getElementById('srv-category').value;
         const type = document.getElementById('srv-type').value;
         const rules = document.getElementById('srv-rules').value;
@@ -2250,7 +2250,7 @@
             hideLoading();
             document.getElementById('srv-name').value = '';
             document.getElementById('srv-image').value = '';
-            document.getElementById('srv-rules').value = '';
+            resetServiceForm();
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Service Created', showConfirmButton: false, timer: 1400 });
         }).catch(err => {
             hideLoading();
@@ -3324,6 +3324,59 @@
         }
     } catch (_) {}
     // DEVELOP BY https://t.me/Infinity_Codex
+</script>
+
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+    const RULES = {
+        uid: ['সঠিক Player ID (UID) দিন।', 'ID কোন সার্ভারের, অর্ডার করার আগে মিলিয়ে নিন।', 'ভুল ID দিলে টাকা ফেরত দেওয়া হবে না।', 'একটি অর্ডার শেষ না হওয়া পর্যন্ত একই ID তে আবার অর্ডার করবেন না।', 'সমস্যা হলে অর্ডার আইডি সহ সাপোর্টে যোগাযোগ করুন।'],
+        code: ['ভাউচার কোডটি অর্ডার সফল হলে পাবেন।', 'কোডটি অন্য কাউকে দেবেন না।', 'সঠিক রিজিয়নের ভাউচার কিনছেন কিনা মিলিয়ে নিন।', 'ব্যবহার করা কোড ফেরত নেওয়া হয় না।', 'সমস্যা হলে অর্ডার আইডি সহ সাপোর্টে যোগাযোগ করুন।']
+    };
+    const rulesFor = () => (/code|voucher/i.test($('srv-type').value) ? RULES.code : RULES.uid).join('\n');
+
+    window.makeThumb = function (name) {
+        const c = document.createElement('canvas'); c.width = c.height = 400;
+        const x = c.getContext('2d');
+        const g = x.createRadialGradient(200, 150, 20, 200, 200, 330);
+        g.addColorStop(0, '#8b5cf6'); g.addColorStop(1, '#2e0f73');
+        x.fillStyle = g; x.fillRect(0, 0, 400, 400);
+        const shape = (color, pts) => { x.fillStyle = color; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); };
+        // ডায়মন্ড
+        shape('#67e8f9', [[130, 100], [270, 100], [315, 150], [200, 265], [85, 150]]);
+        shape('#cffafe', [[130, 100], [165, 150], [85, 150]]);
+        shape('#22d3ee', [[165, 150], [235, 150], [200, 265]]);
+        shape('#a5f3fc', [[200, 100], [235, 150], [165, 150]]);
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillStyle = '#fff'; x.font = 'bold 22px sans-serif'; x.fillText('MASUD FF', 200, 40);
+        const lines = [''];
+        name.toUpperCase().split(/\s+/).forEach(w => {
+            const last = lines.length - 1, t = (lines[last] + ' ' + w).trim();
+            x.font = 'bold 44px sans-serif';
+            if (lines[last] && x.measureText(t).width > 360) lines.push(w); else lines[last] = t;
+        });
+        x.fillStyle = '#fbbf24';
+        lines.slice(0, 2).forEach((l, i, a) => x.fillText(l, 200, (a.length > 1 ? 308 : 332) + i * 50, 370));
+        return c.toDataURL('image/jpeg', 0.85);
+    };
+
+    const preview = document.createElement('img');
+    preview.style.cssText = 'width:120px;height:120px;border-radius:12px;margin-top:8px;display:none';
+    $('srv-image').after(preview);
+    const update = () => {
+        const url = $('srv-image').value.trim(), name = $('srv-name').value.trim();
+        preview.style.display = url || name ? 'block' : 'none';
+        if (url || name) preview.src = url || makeThumb(name);
+    };
+    $('srv-name').addEventListener('input', update);
+    $('srv-image').addEventListener('input', update);
+    $('srv-rules').value = rulesFor();
+    $('srv-type').addEventListener('change', () => {
+        const cur = $('srv-rules').value;
+        if (!cur || Object.values(RULES).some(r => r.join('\n') === cur)) $('srv-rules').value = rulesFor();
+    });
+    window.resetServiceForm = () => { update(); $('srv-rules').value = rulesFor(); };
+})();
 </script>
 </body>
 </html><!-- DEVELOP BY https://t.me/Infinity_Codex -->
